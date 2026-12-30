@@ -45,36 +45,51 @@ def fake_shell(channel, client_ip):
                 channel.close()
                 break
             elif cmd == b'pwd':
-                response = b'\n/usr/local\r\n'
+                response = b"\n" + b'\\usr\\local' + b'\r\n'
+                creds_logger.info(f'Command {command.strip()}' + 'excecuted by' + f'{client_ip}')
             elif cmd == b'whoami':
                 response = b'\ncorpuser1\r\n'
+                creds_logger.info(f'Command {command.strip()}' + 'excecuted by' + f'{client_ip}')
             elif cmd == b'ls':
                 response = b'\njumpbox1.conf\r\n'
+                creds_logger.info(f'Command {command.strip()}' + 'excecuted by' + f'{client_ip}')
             elif cmd == b'cat jumpbox1.conf':
                 response = b'\nNever Gonna Give You Up!\r\n'
+                creds_logger.info(f'Command {command.strip()}' + 'excecuted by' + f'{client_ip}')
             elif cmd == b'id': #rest of these were generated with AI
                 response = b'\nuid=1001(corpuser1) gid=1001(corpuser1) groups=1001(corpuser1)\r\n'
+                creds_logger.info(f'Command {command.strip()}' + 'excecuted by' + f'{client_ip}')
             elif cmd == b'hostname':
                 response = b'\njumpbox1\r\n'
+                creds_logger.info(f'Command {command.strip()}' + 'excecuted by' + f'{client_ip}')
             elif cmd == b'uname':
                 if args == [b'-a']:
                     response = b'\nLinux jumpbox1 5.15.0-91-generic #101-Ubuntu SMP x86_64 GNU/Linux\r\n'
+                    creds_logger.info(f'Command {command.strip()}' + 'excecuted by' + f'{client_ip}')
                 else:
                     response = b'\nLinux\r\n'
+                    creds_logger.info(f'Command {command.strip()}' + 'excecuted by' + f'{client_ip}')
             elif cmd == b'cat' and args == [b'/etc/passwd']:
                 response = b'\nroot:x:0:0:root:/root:/bin/bash\ncorpuser1:x:1001:1001::/usr/local:/bin/sh\r\n'
+                creds_logger.info(f'Command {command.strip()}' + 'excecuted by' + f'{client_ip}')
             elif cmd == b'ps':
                 response = b'\n  PID TTY          TIME CMD\n 1042 pts/0    00:00:00 sh\n 1088 pts/0    00:00:00 sshd\r\n'
+                creds_logger.info(f'Command {command.strip()}' + 'excecuted by' + f'{client_ip}')
             elif cmd == b'env':
                 response = b'\nUSER=corpuser1\nHOME=/usr/local\nSHELL=/bin/sh\nPATH=/usr/local/bin:/usr/bin:/bin\r\n'
+                creds_logger.info(f'Command {command.strip()}' + 'excecuted by' + f'{client_ip}')
             elif cmd == b'df':
                 response = b'\nFilesystem     1K-blocks     Used Available Use% Mounted on\n/dev/sda1       41152896  8421104  30634640  22% /\r\n'
+                creds_logger.info(f'Command {command.strip()}' + 'excecuted by' + f'{client_ip}')
             elif cmd == b'curl' or cmd == b'wget':
                 response = b'\ncommand disabled in restricted shell\r\n'
+                creds_logger.info(f'Command {command.strip()}' + 'excecuted by' + f'{client_ip}')
             elif cmd == b'help':
                 response = b'\npwd whoami id hostname uname ls cat ps env df exit\r\n'
+                creds_logger.info(f'Command {command.strip()}' + 'excecuted by' + f'{client_ip}')
             else:
                 response = b'\nsh: ' + cmd + b': not found\r\n'
+                creds_logger.info(f'Command {command.strip()}' + 'excecuted by' + f'{client_ip}')
 
             channel.send(response)
             channel.send(b'corporate-jumpbox2$ ')
@@ -101,7 +116,8 @@ class Server(paramiko.ServerInterface):
         return "password"
 
     def check_auth_password(self, username, password):
-
+        funnel_logger.info(f'Client {self.client_ip} attempted connection with' + f'username: {username}' + f'password: {password}') #Logs attempted usernames and passwords
+        creds_logger.info(f'{self.client_ip}, {username}, {password}')
         if self.input_username is not None and self.input_password is not None:
             if username == self.input_username and password == self.input_password:
                 return paramiko.AUTH_SUCCESSFUL
@@ -180,4 +196,4 @@ def honeypot(address, port, username, password): #Opens public port
         except Exception as error:
             print(error)
 
-honeypot('127.0.0.1', 2223, 'username', 'password')
+honeypot('127.0.0.1', 2223, username=None, password=None)
