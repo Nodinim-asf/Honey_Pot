@@ -196,4 +196,5 @@ def honeypot(address, port, username, password): #Opens public port
         except Exception as error:
             print(error)
 
-honeypot('127.0.0.1', 2223, username=None, password=None)
+if __name__ == "__main__":
+    honeypot('127.0.0.1', 2223, username=None, password=None)
